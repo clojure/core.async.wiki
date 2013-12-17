@@ -1,4 +1,4 @@
-This wiki is a place for core.async *amateuers* and *aficionados* to build a collection of guides and documentation for the library.
+This wiki is a place for core.async *amateurs* and *aficionados* to build a collection of guides and documentation for the library.
 
 We encourage community members to freely edit and improve this wiki as they see fit. 
 
