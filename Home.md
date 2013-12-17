@@ -17,5 +17,6 @@ We encourage community members to freely edit and improve this wiki as they see 
         * [[Channel Types]]
         * [[Buffering]]
 * [[Libraries using core.async]]
+* [[Applications/Examples]]
 
 If you write any new content and would like a review, feel free to request one on the [Clojure Mailing List](https://groups.google.com/forum/#!forum/clojure) or the [Clojure JIRA](http://dev.clojure.org/jira/secure/CreateIssue.jspa?pid=10277&issuetype=3) with a title like "core.async guide review request: my awesome new guide."
