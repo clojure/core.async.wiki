@@ -19,7 +19,7 @@ A publication is **not** a channel:
 
 Instead, we just push messages to the original channel:
 
-	(put! input-chan {:msg-type :greeting :text "hello"})
+	(>!! input-chan {:msg-type :greeting :text "hello"})
     ;true
     
 (Normally, with nothing drawing from `input-chan`, this would block, but the implementation of `pub` creates two `go` blocks that will valiantly sacrifice themselves and hang so the main thread doesn't have to, acting like size 1 buffers.  This is an implementation detail, however, and should not be relied upon.  It's good to know the underlying workings, especially if you're playing around experimenting with buffers).
@@ -43,7 +43,7 @@ Here the `sub` function comes into play.  It's called like so:
 
 Notice that although we put a value onto the `input-chan` earlier, nothing happens right after we run this `go` block.  This is because publications will *drop* values that don't match a subscribed topic.  Our original message was lost.  But now that there is a subscribed channel, new input will be published:
 
-	(put! input-chan {:msg-type :greeting :text "hi"})
+	(>!! input-chan {:msg-type :greeting :text "hi"})
 	;true
 	;hi
 
@@ -58,7 +58,7 @@ The publication will copy the input to as many channels as are subscribed; if we
 
 and then put another message on `input-chan`, then both channels will receive it:
 
-    (put! input-chan {:msg-type :greeting :text "hi"})
+    (>!! input-chan {:msg-type :greeting :text "hi"})
     ;true
     ;hi
     ;hi
