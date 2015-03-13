@@ -1,4 +1,38 @@
 ### General advice
+It's very tempting to do the following to send a message without waiting for a reply:
+
+```(go (>! c 42))```
+
+Although go blocks are cheap, they aren't completely free. Thus it's recommended to use `async/put!` instead:
+
+```(async/put! c 42)```
+
+`go` just ends up calling `put!` eventually anyway, so there really isn't a downside. 
+
+Also, if this code is being called inside a callback and you want to respect back-pressure, it's fairly easy to use a recursive function along with `put!` to respect back-pressure:
+
+```clojure
+(defn http-call 
+  "Makes a async all to a web browser"
+  [url callback] ...)
+
+
+(def urls [url1 url2 url3])
+
+(defn load-urls 
+  "Spools the results of loading several urls onto a channel. 
+   does this without creating temporary channels or go blocks"
+  [urls out-c]
+  (http-call 
+    (first urls)
+    (fn [response]
+      (put! out-c response (fn [_] (load-urls (next urls) out-c))))))
+
+(load-urls urls)
+
+```
+
+In this example we have some nice clean interop code that allows us to start working with channels in our app, without creating tons of channels or gos only to dispose of them shortly after they are created. 
 
 ### Unsupported constructs and other limitations in go blocks
 
