@@ -37,8 +37,8 @@ Here the `sub` function comes into play.  It's called like so:
 `sub` takes a publication, a topic, and a subscribing channel.  The subscribing channel will receive all values from the publication for which `(= (topic-fn value) topic)`:
 
     (go-loop []
-      (let [{:keys [msg-type text]} (<! output-chan)]
-        (println msg-type text)
+      (let [{:keys [text]} (<! output-chan)]
+        (println text)
 	    (recur)))
 
 Notice that although we put a value onto the `input-chan` earlier, nothing happens right after we run this `go` block.  This is because publications will *drop* values that don't match a subscribed topic.  Our original message was lost.  But now that there is a subscribed channel, new input will be published:
