@@ -1,4 +1,8 @@
-Using channels to generate a sequence of prime numbers is an example often seen in presentations about CSP and channels. Below is an example in Clojure(Script) that filters out non-prime values using a naive implementation. Continue reading for a vastly improved version:
+Using channels to generate a sequence of prime numbers is an example often seen in presentations about CSP and channels. This turns out to be slightly tricky to implement. This page captures the process of developing a reasonable prime number generator using core.async channels.
+
+We begin with an example in Clojure(Script) that filters out non-prime values using a naive implementation. 
+
+One `go-loop` creates a channel of integers beginning with the value of `2`, the initial seed value in our sequence of prime numbers. The other `go-loop` populates a channel of prime numbers. Notice how it recursively pipes the values of each preceding channel into the newly created channel. Each channel is thereby fed integers from the preceding channel, but through a filtering transducer only retains those integers that are not multiples of the newly known prime value. Each time through the loop means that the next prime was found (i.e, it wasn't filtered out by the preceding series of transducers as a multiple of a known prime, therefore it must be the next prime value). When that happens, yet another new channel is created with a new filter for the new prime, and the previous channel is piped into this new channel. The result is a series of piped-together channels, each one further constrained than the previous though a combination of its own filter and the effective sum of all the filters in all the channels hooked together in the series.
 ```clojure
 (defn chan-of-primes-naive []
   (let [ints (chan)
