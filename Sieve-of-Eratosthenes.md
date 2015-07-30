@@ -81,3 +81,6 @@ Here is our third and final attempt. It is neither naive, nor doomed. Which mean
         (recur new-xf new-ch knowns)))
     primes))
 ```
+The main change here is that we have traded the composability of functions for the conjoinability of data. Specifically, instead of `comp`ing the transducer until we run out of room on the call stack, we `conj` each newly discovered prime number onto a vector of known primes. We then pass these known primes to our simplified transducer filter function so it can check each integer being fed into the channel against the entire collection of known primes. Once again, simple data trumps all the rest.
+
+And that's how you can generate an infinite sequence of prime numbers using `core.async` channels. Keep in mind, this is not a particularly good way to get prime numbers. There are far better ways to do that. There are only two justifications for the existence of this example. The first reason is that everyone else is doing it, so we should as well. A classic justification if ever there was one. The second reason is simply to illustrate an approach to solving a problem using particular tools. So if you have problems to solve where channels and go-loops are your best choice of tools, the hope is that you will learn a thing or two from this not-so-practical example that you can apply to your own, real-world, practical problems.
