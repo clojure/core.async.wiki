@@ -1,6 +1,6 @@
 Using channels to generate a sequence of prime numbers is an example often seen in presentations about CSP and channels. Below is an example in Clojure(Script) that filters out non-prime values using a naive implementation of transducers. Continue reading for a vastly improved version:
 ```clojure
-(defn chan-of-primes []
+(defn chan-of-primes-naive []
   (let [ints (chan)
         primes (chan)]
     (go-loop [n 2]
