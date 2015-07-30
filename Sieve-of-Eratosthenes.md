@@ -34,7 +34,7 @@ The previous code works, but notice that it doesn't take advantage of the compos
         (recur new-xf new-ch)))
     primes))
 ```
-Notice how this version, which recursively composes a new transducer, also avoids the need pipe values from the previous channel to the new channel. To see the difference this makes in performance you can do some simple timings from a REPL using code like the following:
+Notice how this version, which recursively composes a new transducer, also avoids the need to pipe values from the previous channel to the new channel. To see the difference this makes in performance you can do some simple timings from a REPL using code like the following:
 ```clojure
 (defn consume [n ch]
   (dorun (repeatedly n #(<!! ch))))
