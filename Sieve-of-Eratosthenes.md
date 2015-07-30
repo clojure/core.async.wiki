@@ -27,7 +27,7 @@ The previous code works, but notice that it doesn't take advantage of the compos
       (recur (inc n)))
     ints))
 
-(defn chan-of-primes []
+(defn chan-of-primes-doomed []
   (let [primes (chan)]
     (go-loop [cur-xf (map identity)
               cur-ch (chan-of-ints cur-xf 2)]
@@ -44,9 +44,38 @@ Notice how this version, which recursively composes a new transducer, also avoid
   (dorun (repeatedly n #(<!! ch))))
 
 (time (consume 2000 (chan-of-primes-naive)))
-(time (consume 2000 (chan-of-primes)))
+(time (consume 2000 (chan-of-primes-doomed)))
 ```
 Note also that the order of composition of the transducer is significant. If the order is reversed, as in this example line of code, performance is significantly worse:
 ```clojure
 new-xf (comp (filter #(not= 0 (mod % prime))) cur-xf)
+```
+Now, if we lived in a world where computers had infinite stack sizes, then the previous example wouldn't have been "doomed". But we don't, so it is, and you ought to know why.
+
+The reason is simple. Although composition (through the use of `comp`) is powerful and useful in most cases, in this one, where we are using a recursive loop, the composed function is growing and growing on the stack until the point that you get an unwelcome stack overflow error. Doomed.
+
+Here is our third and final attempt. It is neither naive, nor doomed. Which means it is much faster than our first attempt, but won't blow the call stack like our second attempt. And it is still concise and readable.
+```clojure
+(defn chan-of-ints [xform start-n]
+  (let [ints (chan 1 xform)]
+    (go-loop [n start-n]
+      (>! ints n)
+      (recur (inc n)))
+    ints))
+
+(defn new-prime? [n knowm-primes]
+  (every? #(not= 0 (mod n %)) knowm-primes))
+
+(defn chan-of-primes []
+  (let [primes (chan)]
+    (go-loop [cur-xf (map identity)
+              cur-ch (chan-of-ints cur-xf 2)
+              knowns [2]]
+      (let [prime  (<! cur-ch)
+            knowns (conj knowns prime)
+            new-xf (filter #(new-prime? % knowns))
+            new-ch (chan-of-ints new-xf prime)]
+        (>! primes prime)
+        (recur new-xf new-ch knowns)))
+    primes))
 ```
