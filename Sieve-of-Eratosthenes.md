@@ -95,7 +95,7 @@ Did we say that was the final version of our code? Ha! In the fresh light of a n
 
 * the combination of functions lacks elegance and looks like something written by someone with years of object-oriented coding experience.
 
-Fortunately, the good folks in the Clojure community suggested that transducers were mighty powerful and a better transducer could be used in other contexts and could improve the code used to generate primes. Turns out they were right. Take a look:
+Fortunately, the good folks in the Clojure community suggested that transducers were mighty powerful and a custom transducer could be used in other contexts and could improve the code used to generate primes. Turns out they were right. Take a look:
 ```clojure
 (defn chan-of-ints [start-n]
   (let [ints (chan)]
