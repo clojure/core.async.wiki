@@ -1,4 +1,4 @@
-Using channels to generate a sequence of prime numbers is an example often seen in presentations about CSP and channels. This turns out to be slightly tricky to implement. This page captures the process of developing a reasonable prime number generator using core.async channels.
+Using channels to generate a sequence of prime numbers is an example often seen in presentations about CSP and channels. This turns out to be slightly tricky to implement. This page captures the process of developing a reasonable prime number generator using core.async channels and transducers.
 
 We begin with an example in Clojure(Script) that filters out non-prime values using a naive implementation. Look for the `chan-of-primes-naive` function below.
 
@@ -14,7 +14,7 @@ Each time through the loop means that the next prime was found (i.e, it wasn't f
       (recur (inc n)))
     (go-loop [cur-ch ints]
       (let [prime (<! cur-ch)
-            new-ch (chan 1 (filter #(not= 0 (mod % prime))))]
+            new-ch (chan 1 (filter #(pos? (mod % prime))))]
         (>! primes prime)
         (pipe cur-ch new-ch)
         (recur new-ch)))
@@ -84,3 +84,42 @@ Here is our third and final attempt. It is neither naive, nor doomed. Which mean
 The main change here is that we have traded the composability of functions for the conjoinability of data. Specifically, instead of `comp`ing the transducer until we run out of room on the call stack, we `conj` each newly discovered prime number onto a vector of known primes. We then pass these known primes to our simplified transducer filter function so it can check each integer being fed into the channel against the entire collection of known primes. Once again, simple data trumps all the rest.
 
 And that's how you can generate an infinite sequence of prime numbers using `core.async` channels. Keep in mind, this is not a particularly good way to get prime numbers. There are far better ways to do that. There are only two justifications for the existence of this example. The first reason is that everyone else is doing it, so we should as well. A classic justification if ever there was one. The second reason is simply to illustrate an approach to solving a problem using particular tools. So if you have problems to solve where channels and go-loops are your best choice of tools, the hope is that you will learn a thing or two from this not-so-practical example that you can apply to your own, real-world, practical problems.
+
+And if you've read this far, just wait until you see what comes next...
+
+Did we say that was the last version of our code? Ha! In the fresh light of a new day, with a fresh cup of strong coffee, we realize that while our third attempt at solving this problem has some nice characteristics, the code is actually a bit of a mess:
+
+* the `channel-of-ints` function doesn't really return a channel that merely produces integer values.
+
+* the `new-prime?` predicate function requires state to be passed to it from `chan-of-primes` in a way that just doesn't feel right.
+
+* the combination of functions lacks elegance and looks like something written by someone with years of object-oriented coding experience.
+
+Fortunately, the good folks in the Clojure community suggested that transducers were mighty powerful and a better transducer could be used in other contexts and could improve the code used to generate primes. Turns out they were right. Take a look:
+```clojure
+(defn chan-of-ints [start-n]
+  (let [ints (chan)]
+    (go-loop [n start-n]
+      (>! ints n)
+      (recur (inc n)))
+    ints))
+
+(defn posmod-sift []
+  (fn [rf]
+    (let [seen (volatile! [])]
+      (fn
+        ([] (rf))
+        ([result] (rf result))
+        ([result input]
+         (if (every? #(pos? (mod input %)) @seen)
+           (do (vswap! seen conj input)
+               (rf result input))
+           result))))))
+
+(defn chan-of-primes []
+  (let [ints   (chan-of-ints 2)
+        sieve  (posmod-sift)
+        primes (chan 1 sieve)]
+    (pipe ints primes)
+    primes))
+```
