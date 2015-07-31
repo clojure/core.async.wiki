@@ -50,7 +50,7 @@ Notice how this version, which recursively composes a new transducer, also avoid
 ```
 Note also that the order of composition of the transducer is significant. If the order is reversed, as in this example line of code, performance is significantly worse:
 ```clojure
-new-xf (comp (filter #(not= 0 (mod % prime))) cur-xf)
+new-xf (comp (filter #(pos? 0 (mod % prime))) cur-xf)
 ```
 Now, if we lived in a world where computers had infinite stack sizes, then the previous example wouldn't have been "doomed". But we don't, so it is, and you ought to know why.
 
