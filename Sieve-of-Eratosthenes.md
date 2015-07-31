@@ -56,7 +56,7 @@ Now, if we lived in a world where computers had infinite stack sizes, then the p
 
 The reason is simple. Although composition (through the use of `comp`) is powerful and useful in most cases, in this one, where we are using a recursive loop, the composed function is growing and growing on the stack until the point that you get an unwelcome stack overflow error. Doomed.
 
-Here is our third and final attempt. (Well, at least we hoped it was our final attempt.) It is neither naive, nor doomed. Which means it is much faster than our first attempt, but won't blow the call stack like our second attempt. And it is still concise and readable.
+Here is our third and final attempt. (Well, at least we *hoped* it was our final attempt.) It is neither naive, nor doomed. Which means it is much faster than our first attempt, but won't blow the call stack like our second attempt. And it is still concise and readable.
 ```clojure
 (defn chan-of-ints [xform start-n]
   (let [ints (chan 1 xform)]
