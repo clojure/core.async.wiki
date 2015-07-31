@@ -152,22 +152,43 @@ And here is a variation that generates a series of something, we aren't complete
 Now that we know how to fully apply the power of transducers we can easily construct various ways to change the source of the integers that we feed into our primes channel, such as these examples:
 ```clojure
 (defn chan-of-primes-pipe []
-  (let [ints   (chan-of-ints 2)
+  (let [inputs (chan-of-ints 2)
         primes (chan 1 (posmod-sift))]
-    (pipe ints primes)
+    (pipe inputs primes)
     primes))
 
 (defn chan-of-primes-onto []
-  (let [ints   (drop 2 (range))
+  (let [inputs (drop 2 (range))
         primes (chan 1 (posmod-sift))]
-    (onto-chan primes ints)
+    (onto-chan primes inputs)
     primes))
 
 (defn chan-of-primes-loop []
-  (let [ints   (drop 2 (range))
+  (let [inputs (drop 2 (range))
         primes (chan 1 (posmod-sift))]
-    (go-loop [vs ints]
+    (go-loop [vs inputs]
       (when (>! primes (first vs))
         (recur (rest vs))))
+    primes))
+```
+And that brings us to the end of our adventure, wherein we settle upon the following solution as "good enough":
+```clojure
+(defn posmod-sift []
+  (fn [rf]
+    (let [seen (volatile! [])]
+      (fn
+        ([] (rf))
+        ([result] (rf result))
+        ([result input]
+         (if (every? #(pos? (mod input %)) @seen)
+           (do (vswap! seen conj input)
+               (rf result input))
+           result))))))
+
+(defn chan-of-primes []
+  (let [inputs (filter odd? (drop 3 (range)))
+        primes (chan 1 (posmod-sift))]
+    (put! primes 2)
+    (onto-chan primes inputs)
     primes))
 ```
