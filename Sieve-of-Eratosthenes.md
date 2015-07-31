@@ -34,7 +34,7 @@ The previous code works, but notice that it doesn't take advantage of the compos
     (go-loop [cur-xf (map identity)
               cur-ch (chan-of-ints cur-xf 2)]
       (let [prime  (<! cur-ch)
-            new-xf (comp cur-xf (filter #(not= 0 (mod % prime))))
+            new-xf (comp cur-xf (filter #(pos? (mod % prime))))
             new-ch (chan-of-ints new-xf prime)]
         (>! primes prime)
         (recur new-xf new-ch)))
@@ -66,7 +66,7 @@ Here is our third and final attempt. (Well, at least we hoped it was our final a
     ints))
 
 (defn new-prime? [n knowm-primes]
-  (every? #(not= 0 (mod n %)) knowm-primes))
+  (every? #(pos? (mod n %)) knowm-primes))
 
 (defn chan-of-primes []
   (let [primes (chan)]
