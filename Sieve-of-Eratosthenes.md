@@ -123,3 +123,28 @@ Fortunately, the good folks in the Clojure community suggested that transducers 
     (pipe ints primes)
     primes))
 ```
+Essentially what we've done here is taken all the algorithmic transformation logic (the code that knows how to take a series of integers as input and filter out everything that is a multiple of a previously seen value) and moved it into a custom transducer named `posmod-sift`, where it really belonged all along.
+
+And so it seems like we've been on a journey that has been traveled before by none other than Rich Hickey, who described the development of transducers this way:
+```
+In working recently on providing algorithmic combinators for core.async, I became more and more convinced of the superiority of reducing function transformers over channel->channel functions for algorithmic transformation. In fact, I think they are a better way to do many things for which we normally create bespoke replicas of map, filter etc.
+```
+So when we abstract out the transformation logic into a stateful transducer, what we end up with is a tool that is independent of core.asyn, channels, and even prime numbers.
+
+For example, this independent nature of transducers can be seen in the following example run in a REPL:
+```clojure
+(transduce (posmod-sift) conj (range 2 100))
+=> [2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97]
+```
+
+And here is a slightly-optimized variation that skips even numbers, since they cannot be primes:
+```clojure
+(transduce (posmod-sift) conj (cons 2 (range 3 100 2)))
+=> [2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97]
+```
+
+And here is a variation that generates a series of something, we aren't completely sure what:
+```clojure
+(transduce (posmod-sift) conj (range 5 100 7))
+=> [5 12 19 26 33 47 54 61 68 82 89]
+```
