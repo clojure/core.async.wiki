@@ -148,3 +148,26 @@ And here is a variation that generates a series of something, we aren't complete
 (transduce (posmod-sift) conj (range 5 100 7))
 => [5 12 19 26 33 47 54 61 68 82 89]
 ```
+
+Now that we know how to fully apply the power of transducers we can easily construct various ways to change the source of the integers that we feed into our primes channel, such as these examples:
+```clojure
+(defn chan-of-primes-pipe []
+  (let [ints   (chan-of-ints 2)
+        primes (chan 1 (posmod-sift))]
+    (pipe ints primes)
+    primes))
+
+(defn chan-of-primes-onto []
+  (let [ints   (drop 2 (range))
+        primes (chan 1 (posmod-sift))]
+    (onto-chan primes ints)
+    primes))
+
+(defn chan-of-primes-loop []
+  (let [ints   (drop 2 (range))
+        primes (chan 1 (posmod-sift))]
+    (go-loop [vs ints]
+      (when (>! primes (first vs))
+        (recur (rest vs))))
+    primes))
+```
