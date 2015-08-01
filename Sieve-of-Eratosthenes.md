@@ -105,15 +105,15 @@ Fortunately, the good folks in the Clojure community suggested that transducers 
     ints))
 
 (defn posmod-sift []
-  (fn [rf]
+  (fn [xf]
     (let [seen (volatile! [])]
       (fn
-        ([] (rf))
-        ([result] (rf result))
+        ([] (xf))
+        ([result] (xf result))
         ([result input]
          (if (every? #(pos? (mod input %)) @seen)
            (do (vswap! seen conj input)
-               (rf result input))
+               (xf result input))
            result))))))
 
 (defn chan-of-primes []
@@ -174,15 +174,15 @@ Now that we know how to fully apply the power of transducers we can easily const
 And that brings us to the end of our adventure, wherein we settle upon the following solution as "good enough":
 ```clojure
 (defn posmod-sift []
-  (fn [rf]
+  (fn [xf]
     (let [seen (volatile! [])]
       (fn
-        ([] (rf))
-        ([result] (rf result))
+        ([] (xf))
+        ([result] (xf result))
         ([result input]
          (if (every? #(pos? (mod input %)) @seen)
            (do (vswap! seen conj input)
-               (rf result input))
+               (xf result input))
            result))))))
 
 (defn chan-of-primes []
