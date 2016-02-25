@@ -77,7 +77,7 @@ and then put another message on `input-chan`, then both channels will receive it
 (>!! input-chan {:msg-type :greeting :text "hi"})
 ;true
 ;hi
-;h
+;hi
 ```
 
 It's worth noting that if a publication tries to pass to a channel that's not accepting values, *the whole publication* will block:
