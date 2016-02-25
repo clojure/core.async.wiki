@@ -18,7 +18,7 @@ The `pub` function takes a channel and a topic function and returns a *publicati
 A publication is **not** a channel:
 
 ```clojure
-(put! our-pub {:msg-type :greeting :text "hello"}
+(put! our-pub {:msg-type :greeting :text "hello"})
 ;IllegalArgumentException No implementation of method put! found for class: clojure.core.async$pub$reify
 ```
 
