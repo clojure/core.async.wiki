@@ -13,7 +13,7 @@ Also, if this code is being called inside a callback and you want to respect bac
 
 ```clojure
 (defn http-call 
-  "Makes a async all to a web browser"
+  "Makes an async call to a web browser"
   [url callback] ...)
 
 
