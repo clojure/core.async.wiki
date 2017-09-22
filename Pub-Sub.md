@@ -1,4 +1,4 @@
-#Pubbing and Subbing
+# Pubbing and Subbing
 
 *(It is recommended that you fire up a REPL with access to core.async while reading this)*
 
