@@ -4,7 +4,7 @@ We encourage community members to freely edit and improve this wiki as they see 
 
 ## Guides & Documentation
 
-* [Rationale](http://clojure.com/blog/2013/06/28/clojure-core-async-channels.html) (external)
+* [Rationale](https://clojure.org/news/2013/06/28/clojure-clore-async-channels) (external)
 * [Walkthrough](https://github.com/clojure/core.async/blob/master/examples/walkthrough.clj) (external)
 * [API Docs](http://clojure.github.io/core.async/) (external)
 * Guides
